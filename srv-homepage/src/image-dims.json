@@ -1,0 +1,278 @@
+{
+ "campus-block": [
+  1349,
+  430
+ ],
+ "campus-front": [
+  1349,
+  430
+ ],
+ "campus-gate": [
+  1349,
+  430
+ ],
+ "celebrate-boys": [
+  1600,
+  1200
+ ],
+ "celebrate-main": [
+  1600,
+  1200
+ ],
+ "celebrate-stage": [
+  1600,
+  1200
+ ],
+ "celebrate-team": [
+  1600,
+  1200
+ ],
+ "celebrate-xmas": [
+  1200,
+  1600
+ ],
+ "chairman": [
+  816,
+  613
+ ],
+ "event-art": [
+  1600,
+  1131
+ ],
+ "event-audience": [
+  1280,
+  720
+ ],
+ "event-award-cert": [
+  1600,
+  1204
+ ],
+ "event-award": [
+  1280,
+  591
+ ],
+ "event-bus": [
+  720,
+  1280
+ ],
+ "event-guests": [
+  1280,
+  720
+ ],
+ "event-stage": [
+  1280,
+  720
+ ],
+ "event-visit": [
+  1280,
+  720
+ ],
+ "fac-activity-2": [
+  300,
+  300
+ ],
+ "fac-activity-3": [
+  300,
+  300
+ ],
+ "fac-activity": [
+  300,
+  300
+ ],
+ "fac-av": [
+  300,
+  300
+ ],
+ "fac-classroom-2": [
+  300,
+  300
+ ],
+ "fac-classroom": [
+  300,
+  300
+ ],
+ "fac-it-2": [
+  300,
+  300
+ ],
+ "fac-it-3": [
+  300,
+  300
+ ],
+ "fac-it": [
+  300,
+  300
+ ],
+ "fac-library-2": [
+  300,
+  300
+ ],
+ "fac-library": [
+  300,
+  300
+ ],
+ "fac-maths-2": [
+  300,
+  300
+ ],
+ "fac-maths": [
+  300,
+  300
+ ],
+ "fac-science-2": [
+  300,
+  300
+ ],
+ "fac-science-3": [
+  300,
+  300
+ ],
+ "fac-science": [
+  300,
+  300
+ ],
+ "hero-assembly": [
+  2400,
+  1600
+ ],
+ "kg-circle": [
+  770,
+  1024
+ ],
+ "kg-class": [
+  1024,
+  770
+ ],
+ "kg-friends": [
+  720,
+  1280
+ ],
+ "kg-garden": [
+  720,
+  1280
+ ],
+ "kg-main": [
+  780,
+  1040
+ ],
+ "kg-outdoor": [
+  1280,
+  576
+ ],
+ "kg-science": [
+  1024,
+  770
+ ],
+ "mud-fun": [
+  1280,
+  720
+ ],
+ "mud-garden": [
+  1280,
+  960
+ ],
+ "mud-play": [
+  1599,
+  899
+ ],
+ "other-achievers": [
+  1504,
+  947
+ ],
+ "other-chess": [
+  910,
+  728
+ ],
+ "other-craft": [
+  1280,
+  963
+ ],
+ "other-snow": [
+  1600,
+  900
+ ],
+ "other-stage": [
+  1600,
+  900
+ ],
+ "primary-group": [
+  1280,
+  963
+ ],
+ "primary-main": [
+  1280,
+  960
+ ],
+ "principal": [
+  1024,
+  682
+ ],
+ "red-balloons": [
+  1280,
+  963
+ ],
+ "red-day": [
+  1280,
+  963
+ ],
+ "red-hands": [
+  1280,
+  963
+ ],
+ "secondary-group": [
+  1280,
+  963
+ ],
+ "secondary-main": [
+  1280,
+  963
+ ],
+ "sports-grade8": [
+  1200,
+  1698
+ ],
+ "sports-ground": [
+  1800,
+  1200
+ ],
+ "sports-medal": [
+  1000,
+  2217
+ ],
+ "sports-prize-2": [
+  1800,
+  1200
+ ],
+ "sports-prize": [
+  1800,
+  1200
+ ],
+ "tour-evening": [
+  1800,
+  1350
+ ],
+ "tour-group": [
+  1800,
+  1350
+ ],
+ "tour-lunch": [
+  1800,
+  1350
+ ],
+ "tour-night": [
+  1800,
+  1350
+ ],
+ "tour-selfie": [
+  1800,
+  1350
+ ],
+ "tour-temple": [
+  1800,
+  1350
+ ],
+ "yellow-day": [
+  1280,
+  963
+ ]
+}
