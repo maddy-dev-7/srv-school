@@ -1,6 +1,6 @@
-import { useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { ageLink, categoryLabels, programmes, type Category } from '../data'
 import { SectionHead, Reveal } from '../components/ui'
 
@@ -19,6 +19,39 @@ export function Programmes() {
     (tab === 'all' || p.category === tab) &&
     (!query || `${p.title} ${p.meta} ${p.text} ${categoryLabels[p.category]}`.toLowerCase().includes(query)),
   ), [tab, query])
+
+  /* Slider: native horizontal scroll with snap; arrows move one "page" of cards. */
+  const track = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ start: true, end: true, progress: 0, visible: 1 })
+  const measure = useCallback(() => {
+    const el = track.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    setEdges({
+      start: el.scrollLeft <= 2,
+      end: el.scrollLeft >= max - 2,
+      progress: max > 0 ? el.scrollLeft / max : 0,
+      visible: el.scrollWidth > 0 ? Math.min(1, el.clientWidth / el.scrollWidth) : 1,
+    })
+  }, [])
+  useEffect(() => {
+    const el = track.current
+    if (!el) return
+    el.scrollTo({ left: 0 })
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [list, measure])
+  const slide = (dir: 1 | -1) => {
+    const el = track.current
+    if (!el) return
+    const card = el.querySelector<HTMLElement>('.course')
+    const gap = parseFloat(getComputedStyle(el).columnGap || '0')
+    const step = card ? card.offsetWidth + gap : el.clientWidth
+    const perPage = Math.max(1, Math.round((el.clientWidth + gap) / step))
+    el.scrollBy({ left: dir * step * perPage, behavior: 'smooth' })
+  }
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null
@@ -59,12 +92,24 @@ export function Programmes() {
 
         <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
           <p className="sr-only" aria-live="polite">{list.length} results</p>
-          <motion.div layout className="course-grid">
-            <AnimatePresence mode="popLayout">
-              {list.map(p => (
-                <motion.article layout key={p.title} className="course"
-                  initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+          {list.length > 0 && !(edges.start && edges.end) && (
+            <div className="slider-head">
+              <div className="slider-progress" aria-hidden="true">
+                <span style={{ width: `${edges.visible * 100}%`, left: `${edges.progress * (1 - edges.visible) * 100}%` }} />
+              </div>
+              <div className="slider-nav">
+                <button type="button" className="slider-btn" onClick={() => slide(-1)} disabled={edges.start} aria-controls={`${id}-track`} aria-label="Previous classes"><ChevronLeft aria-hidden="true" /></button>
+                <button type="button" className="slider-btn" onClick={() => slide(1)} disabled={edges.end} aria-controls={`${id}-track`} aria-label="Next classes"><ChevronRight aria-hidden="true" /></button>
+              </div>
+            </div>
+          )}
+          <div ref={track} id={`${id}-track`} className="course-slider" onScroll={measure} tabIndex={0}
+            role="region" aria-roledescription="carousel" aria-label="Classes and activities">
+            <AnimatePresence mode="popLayout" initial={false} onExitComplete={measure}>
+              {list.map((p, i) => (
+                <motion.article key={p.title} className="course" aria-roledescription="slide" aria-label={`${i + 1} of ${list.length}: ${p.title}`}
+                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 4) * 0.04 }}>
                   <span className={'tag ' + p.category}>{categoryLabels[p.category]}</span>
                   <h3>{p.title}</h3>
                   <span className="meta">{p.meta}</span>
@@ -73,7 +118,7 @@ export function Programmes() {
                 </motion.article>
               ))}
             </AnimatePresence>
-          </motion.div>
+          </div>
           {list.length === 0 && (
             <div className="empty">No classes or activities match “{q}”. <button className="link-arrow" style={{ background: 'none', border: 0 }} onClick={() => { setQ(''); setTab('all') }}>Clear search</button></div>
           )}

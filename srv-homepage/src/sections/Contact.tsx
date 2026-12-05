@@ -200,7 +200,6 @@ export function Footer() {
   return (
     <footer className="site-footer curve-top">
       <div className="frame">
-        <p className="footer-big">Better education<br />for a <span>better world.</span></p>
         <div className="footer-grid">
           <div>
             <Brand />

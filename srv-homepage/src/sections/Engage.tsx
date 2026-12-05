@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { ArrowRight, ArrowUpRight, CalendarDays, Phone } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, ChevronUp, Phone } from 'lucide-react'
 import { calendar, calendarPdf, gallery, news, school, site, type GalleryCategory } from '../data'
 import { Img, Reveal, SectionHead, sizes as dims } from '../components/ui'
 import { Lightbox } from '../components/Lightbox'
@@ -115,10 +115,74 @@ const shape = (i: number, w: number, h: number) => {
   if (w > h * 2 || i % 5 === 3) return 'wide'
   return ''
 }
+const GALLERY_PREVIEW = 10
+
+/* Gap-free gallery grid: .g-grid uses `grid-auto-flow: dense` with 2 / 4 / 6 columns
+   (see styles.css). Simulate that packing and, if the last row would have holes,
+   re-size up to the last four tiles (fewest changes) so every row is full. */
+const tileSize: Record<string, [number, number]> = { '': [1, 1], wide: [2, 1], tall: [1, 2], big: [2, 2] }
+const tileShapes = Object.keys(tileSize)
+
+function gridHoles(shapes: string[], cols: number) {
+  const taken: boolean[][] = []
+  const free = (r: number, c: number, w: number, h: number) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (taken[r + y]?.[c + x]) return false
+    return true
+  }
+  let cells = 0
+  for (const s of shapes) {
+    const [sw, h] = tileSize[s]
+    const w = Math.min(sw, cols)
+    cells += w * h
+    place: for (let r = 0; ; r++) for (let c = 0; c + w <= cols; c++) if (free(r, c, w, h)) {
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) (taken[r + y] ??= [])[c + x] = true
+      break place
+    }
+  }
+  return taken.length * cols - cells
+}
+
+function fillGrid(shapes: string[], cols: number) {
+  if (gridHoles(shapes, cols) === 0) return shapes
+  const tail = Array.from({ length: Math.min(4, shapes.length) }, (_, j) => shapes.length - 1 - j)
+  let best = shapes
+  let bestChanges = Infinity
+  const tryShapes = (d: number, cur: string[]) => {
+    if (d === tail.length) {
+      const changes = cur.reduce((n, s, i) => n + Number(s !== shapes[i]), 0)
+      if (changes < bestChanges && gridHoles(cur, cols) === 0) { best = [...cur]; bestChanges = changes }
+      return
+    }
+    for (const s of tileShapes) { cur[tail[d]] = s; tryShapes(d + 1, cur) }
+    cur[tail[d]] = shapes[tail[d]]
+  }
+  tryShapes(0, [...shapes])
+  return best
+}
+
+const columnQueries = [['(min-width: 1200px)', 6], ['(min-width: 760px)', 4]] as const
+const currentColumns = () => columnQueries.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 2
+
+function useGridColumns() {
+  const [cols, setCols] = useState(currentColumns)
+  useEffect(() => {
+    const lists = columnQueries.map(([q]) => window.matchMedia(q))
+    const update = () => setCols(currentColumns())
+    lists.forEach(l => l.addEventListener('change', update))
+    return () => lists.forEach(l => l.removeEventListener('change', update))
+  }, [])
+  return cols
+}
+
 export function Gallery() {
   const [cat, setCat] = useState<(typeof cats)[number]>('All')
   const [open, setOpen] = useState<number | null>(null)
+  const [expanded, setExpanded] = useState(false)
   const list = cat === 'All' ? gallery : gallery.filter(p => p.category === cat)
+  const shown = expanded ? list : list.slice(0, GALLERY_PREVIEW)
+  const hidden = list.length - shown.length
+  const cols = useGridColumns()
+  const shapes = fillGrid(shown.map((p, i) => shape(i, ...(dims[p.src] ?? [4, 3]))), cols)
   return (
     <section className="section gallery" id="gallery" aria-labelledby="gal-title">
       <div className="frame">
@@ -128,17 +192,17 @@ export function Gallery() {
         <LayoutGroup id="gal-tabs">
           <div className="tabs" role="toolbar" aria-label="Filter photos by category">
             {cats.map(c => (
-              <button key={c} className="tab" aria-pressed={cat === c} aria-selected={cat === c} onClick={() => setCat(c)}>
+              <button key={c} className="tab" aria-pressed={cat === c} aria-selected={cat === c} onClick={() => { setCat(c); setExpanded(false) }}>
                 {cat === c && <motion.span layoutId="gpill" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
                 {c}
               </button>
             ))}
           </div>
         </LayoutGroup>
-        <motion.div layout className="g-grid">
+        <motion.div layout className="g-grid" id="gallery-grid">
           <AnimatePresence mode="popLayout">
-            {list.map((p, i) => (
-              <motion.button layout key={p.src} className={'g-item ' + shape(i, ...(dims[p.src] ?? [4, 3]))} onClick={() => setOpen(i)}
+            {shown.map((p, i) => (
+              <motion.button layout key={p.src} className={'g-item ' + shapes[i]} onClick={() => setOpen(i)}
                 initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} aria-label={`View photo: ${p.alt}`}>
                 <Img name={p.src} alt="" sizes="(min-width: 1200px) 33vw, 50vw" />
@@ -147,7 +211,15 @@ export function Gallery() {
             ))}
           </AnimatePresence>
         </motion.div>
-        <div style={{ marginTop: 32, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ marginTop: 32, display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+          {list.length > GALLERY_PREVIEW && (
+            <button type="button" className="btn btn-glass" aria-expanded={expanded} aria-controls="gallery-grid"
+              onClick={() => setExpanded(e => !e)}>
+              {expanded
+                ? <>Show less <ChevronUp aria-hidden="true" /></>
+                : <>Read more <span style={{ opacity: 0.75 }}>(+{hidden} photos)</span> <ChevronDown aria-hidden="true" /></>}
+            </button>
+          )}
           <a className="btn btn-glass" href={`${site}/gallery.php`}>Browse the full photo archive <ArrowUpRight aria-hidden="true" /></a>
         </div>
       </div>
