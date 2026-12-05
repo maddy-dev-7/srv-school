@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix srv-homepage",
+  "buildCommand": "npm run build --prefix srv-homepage",
+  "outputDirectory": "srv-homepage/dist",
+  "rewrites": [
+    { "source": "/lp1", "destination": "/lp1/index.html" },
+    { "source": "/lp2", "destination": "/lp2/index.html" }
+  ]
+}
