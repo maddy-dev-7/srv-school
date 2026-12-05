@@ -2,7 +2,7 @@
    MIT + Commons Clause. https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md */
 'use client';
 
-import { motion, MotionConfig, type Easing, type Transition } from 'motion-reactbits/react';
+import { motion, MotionConfig, type Easing, type Transition } from 'motion/react';
 import { useMemo } from 'react';
 
 type Snapshot = Record<string, string | number>;

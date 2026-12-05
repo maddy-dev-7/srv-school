@@ -22,6 +22,19 @@ export function Leadership() {
         <div className="leaders">
           <article className="leader">
             <div className="leader-photo">
+              <ImageReveal className="frame-img"><Img name="chairman" alt={`Chairman of ${school.name}`} sizes="(min-width: 960px) 45vw, 100vw" /></ImageReveal>
+            </div>
+            <Reveal>
+              <span className="role">From the {chairman.role}’s desk</span>
+              <h3>A journey with miles to go.</h3>
+              <p className="qual">{school.trust}</p>
+              <blockquote>In the middle of difficulty lies opportunity.</blockquote>
+              {chairman.message.map(m => <p key={m.slice(0, 20)}>{m}</p>)}
+              <a className="link-arrow up" href={chairman.link}>Read the Chairman’s note <ArrowUpRight aria-hidden="true" /></a>
+            </Reveal>
+          </article>
+          <article className="leader flip">
+            <div className="leader-photo">
               <ImageReveal className="frame-img"><Img name="principal" alt={`${principal.name}, Principal of ${school.name}`} sizes="(min-width: 960px) 45vw, 100vw" /></ImageReveal>
             </div>
             <Reveal>
@@ -32,19 +45,6 @@ export function Leadership() {
               <blockquote>{principal.quote}</blockquote>
               <p>{principal.message}</p>
               <a className="link-arrow up" href={principal.link}>Read the Principal’s note <ArrowUpRight aria-hidden="true" /></a>
-            </Reveal>
-          </article>
-          <article className="leader flip">
-            <div className="leader-photo">
-              <ImageReveal className="frame-img"><Img name="chairman" alt={`Chairman of ${school.name}`} sizes="(min-width: 960px) 45vw, 100vw" /></ImageReveal>
-            </div>
-            <Reveal>
-              <span className="role">From the {chairman.role}’s desk</span>
-              <h3>A journey with miles to go.</h3>
-              <p className="qual">{school.trust}</p>
-              <blockquote>In the middle of difficulty lies opportunity.</blockquote>
-              {chairman.message.map(m => <p key={m.slice(0, 20)}>{m}</p>)}
-              <a className="link-arrow up" href={chairman.link}>Read the Chairman’s note <ArrowUpRight aria-hidden="true" /></a>
             </Reveal>
           </article>
         </div>

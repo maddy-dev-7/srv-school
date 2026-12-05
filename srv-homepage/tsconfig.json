@@ -9,8 +9,9 @@
     "noEmit": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    "allowJs": true,
     "isolatedModules": true,
     "noUnusedLocals": true
   },
-  "include": ["src"]
+  "include": ["src", "src-lp1"]
 }

@@ -1,7 +1,7 @@
 /* Magic UI, MIT. https://github.com/magicuidesign/magicui/blob/main/LICENSE.md */
 import { type ComponentPropsWithoutRef } from "react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "../lib/utils"
 
 export interface AnimatedGradientTextProps extends ComponentPropsWithoutRef<"div"> {
   speed?: number

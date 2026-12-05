@@ -1,7 +1,7 @@
 /* Aceternity UI, MIT. Copyright Manu Arora. https://ui.aceternity.com/components/3d-card */
 "use client";
 
-import { cn } from "@/lib/utils";
+import { cn } from "../lib/utils";
 
 import React, {
   createContext,

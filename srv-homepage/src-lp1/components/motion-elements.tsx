@@ -1,7 +1,7 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import type { ReactNode } from 'react'
+import { motion, useReducedMotion, type HTMLMotionProps } from 'motion/react'
 
-export function HeroImage(props: ComponentProps<'img'>) {
+export function HeroImage(props: HTMLMotionProps<'img'>) {
   const reduce = useReducedMotion()
   return <motion.img {...props} initial={reduce ? false : { scale: 1.045 }}
     animate={{ scale: 1 }} transition={{ duration: reduce ? 0 : 1.15, ease: [0.22, 1, 0.36, 1] }} />
